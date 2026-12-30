@@ -101,19 +101,32 @@ UT‑only formats (e.g., `"235:038"`) are anchored to a stable epoch (`1970-01-0
 
 ### Solar Geometry
 
-The library exports solar-geometry helpers for computing UTᵘ values, solar altitude, and hour angles directly from the package root:
+The `solarPosition` getter on `UmiTime` returns the solar altitude and azimuth for the stored moment and coordinates. It needs precise latitude and longitude (uncertainty `0`):
 
 ```ts
-import { utUmiFromDate, solarAltitude, getHourAngle } from "umi-time";
+import { UmiTime } from "umi-time";
 
 const date = new Date(Date.UTC(2026, 5, 21, 12, 0, 0));
-const utUmi = utUmiFromDate(date);                  // 270ᵘ
-const hourAngle = getHourAngle(utUmi, -120.6435, 0); // Pismo Beach, CA longitude
-const altitude = solarAltitude(date, 35.1387, -120.6435); // Pismo Beach, CA
-const altitude = solarAltitude(35.1387, 23.44, hourAngle);
+const umi = new UmiTime(
+  date,
+  { value: 35.1387, uncertainty: 0 },   // Pismo Beach, CA latitude
+  { value: -120.6435, uncertainty: 0 }, // Pismo Beach, CA longitude
+);
 
+const { altitude, azimuth } = umi.solarPosition;
+console.log(altitude, azimuth); // solar altitude and azimuth, in degrees
+```
 
+The lower-level solar geometry utilities are also exported, if you want the individual steps:
 
+```ts
+import { utUmiFromDate, getHourAngle, solarAltitude } from "umi-time";
+
+const date = new Date(Date.UTC(2026, 5, 21, 12, 0, 0));
+const utUmi = utUmiFromDate(date); // 270
+const hourAngle = getHourAngle(utUmi, -120.6435, 0); // Pismo Beach, CA longitude, equation of time 0 minutes
+const altitude = solarAltitude(35.1387, 23.44, hourAngle); // latitude, declination, hour angle
+console.log(altitude); // solar altitude, in degrees
 ```
 
 ### Project Structure
